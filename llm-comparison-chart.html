@@ -1,0 +1,425 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>LLM Comparison Chart</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --bg: #ffffff;
+    --bg2: #f7f6f3;
+    --bg3: #f0ede8;
+    --text: #1a1a1a;
+    --text2: #6b6b6b;
+    --text3: #9a9a9a;
+    --border: rgba(0,0,0,0.10);
+    --border2: rgba(0,0,0,0.18);
+    --radius: 10px;
+    --radius-lg: 14px;
+    --chatgpt: #10a37f;
+    --claude: #c96442;
+    --gemini: #4285f4;
+    --copilot: #0078d4;
+  }
+
+  body {
+    font-family: 'DM Sans', sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    padding: 24px 20px 32px;
+    font-size: 14px;
+    line-height: 1.5;
+  }
+
+  h1 {
+    font-size: 18px;
+    font-weight: 600;
+    margin-bottom: 4px;
+    color: var(--text);
+  }
+
+  .subtitle {
+    font-size: 13px;
+    color: var(--text2);
+    margin-bottom: 20px;
+  }
+
+  /* Filter buttons */
+  .filter-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin-bottom: 20px;
+  }
+
+  .filter-btn {
+    background: var(--bg2);
+    border: 0.5px solid var(--border);
+    border-radius: 20px;
+    padding: 5px 14px;
+    font-size: 12.5px;
+    font-family: 'DM Sans', sans-serif;
+    color: var(--text2);
+    cursor: pointer;
+    transition: all 0.15s;
+  }
+
+  .filter-btn:hover { border-color: var(--border2); color: var(--text); }
+
+  .filter-btn.active {
+    background: var(--text);
+    color: #fff;
+    border-color: var(--text);
+    font-weight: 500;
+  }
+
+  /* LLM cards */
+  .grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(148px, 1fr));
+    gap: 10px;
+    margin-bottom: 24px;
+  }
+
+  .llm-card {
+    background: var(--bg);
+    border: 0.5px solid var(--border);
+    border-radius: var(--radius-lg);
+    padding: 14px;
+    transition: border-color 0.15s, box-shadow 0.15s;
+  }
+
+  .llm-card:hover {
+    border-color: var(--border2);
+    box-shadow: 0 2px 8px rgba(0,0,0,0.06);
+  }
+
+  .llm-header {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    margin-bottom: 8px;
+  }
+
+  .llm-dot {
+    width: 9px;
+    height: 9px;
+    border-radius: 50%;
+    flex-shrink: 0;
+  }
+
+  .llm-name {
+    font-size: 14px;
+    font-weight: 600;
+    color: var(--text);
+  }
+
+  .badge {
+    display: inline-block;
+    font-size: 10.5px;
+    padding: 2px 8px;
+    border-radius: 20px;
+    margin-bottom: 8px;
+    font-weight: 500;
+  }
+
+  .llm-sub {
+    font-size: 11px;
+    color: var(--text3);
+    margin-bottom: 10px;
+  }
+
+  .task-list {
+    list-style: none;
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+  }
+
+  .task-item {
+    display: flex;
+    align-items: flex-start;
+    gap: 5px;
+    font-size: 12px;
+    color: var(--text);
+  }
+
+  .task-item .icon {
+    flex-shrink: 0;
+    width: 13px;
+    height: 13px;
+    margin-top: 1px;
+  }
+
+  .task-item.hidden { display: none; }
+
+  /* Section label */
+  .section-label {
+    font-size: 10.5px;
+    font-weight: 600;
+    color: var(--text3);
+    text-transform: uppercase;
+    letter-spacing: 0.07em;
+    margin: 20px 0 10px;
+  }
+
+  /* Table */
+  .table-wrap { overflow-x: auto; }
+
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 12.5px;
+    table-layout: fixed;
+  }
+
+  col.task-col { width: 22%; }
+  col.llm-col  { width: 19.5%; }
+
+  thead th {
+    text-align: left;
+    padding: 8px 10px;
+    font-weight: 500;
+    font-size: 11.5px;
+    color: var(--text2);
+    background: var(--bg2);
+    border-bottom: 0.5px solid var(--border);
+    white-space: nowrap;
+  }
+
+  tbody td {
+    padding: 7px 10px;
+    border-bottom: 0.5px solid var(--border);
+    vertical-align: middle;
+    color: var(--text);
+  }
+
+  tbody tr:last-child td { border-bottom: none; }
+
+  .cat-row td {
+    font-size: 10.5px;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    color: var(--text3);
+    background: var(--bg2);
+    padding: 6px 10px;
+  }
+
+  .dot-sm {
+    display: inline-block;
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    margin-right: 5px;
+    vertical-align: middle;
+  }
+
+  .rating { display: flex; gap: 3px; align-items: center; }
+
+  .pip {
+    width: 16px;
+    height: 5px;
+    border-radius: 2px;
+  }
+
+  .pip.off { opacity: 0.13; }
+
+  .footnote {
+    font-size: 11px;
+    color: var(--text3);
+    margin-top: 18px;
+    padding-top: 12px;
+    border-top: 0.5px solid var(--border);
+  }
+</style>
+</head>
+<body>
+
+<h1>Which AI tool is right for your task?</h1>
+<p class="subtitle">Filter by task type to compare ChatGPT, Claude, Gemini, and Copilot.</p>
+
+<div class="filter-row" id="filters">
+  <button class="filter-btn active" data-cat="all">All tasks</button>
+  <button class="filter-btn" data-cat="writing">Writing</button>
+  <button class="filter-btn" data-cat="coding">Coding</button>
+  <button class="filter-btn" data-cat="research">Research</button>
+  <button class="filter-btn" data-cat="creative">Creative</button>
+  <button class="filter-btn" data-cat="productivity">Productivity</button>
+  <button class="filter-btn" data-cat="multimodal">Multimodal</button>
+</div>
+
+<div class="grid">
+
+  <!-- ChatGPT -->
+  <div class="llm-card">
+    <div class="llm-header">
+      <div class="llm-dot" style="background:var(--chatgpt);"></div>
+      <span class="llm-name">ChatGPT</span>
+    </div>
+    <span class="badge" style="background:#d1fae5;color:#065f46;">Best all-rounder</span>
+    <div class="llm-sub">OpenAI — GPT-4o</div>
+    <ul class="task-list">
+      <li class="task-item" data-cat="writing"><svg class="icon" viewBox="0 0 16 16" fill="none"><polyline points="2,8 6,12 14,4" stroke="#10a37f" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>Long-form writing &amp; editing</li>
+      <li class="task-item" data-cat="coding"><svg class="icon" viewBox="0 0 16 16" fill="none"><polyline points="2,8 6,12 14,4" stroke="#10a37f" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>General-purpose coding</li>
+      <li class="task-item" data-cat="research"><svg class="icon" viewBox="0 0 16 16" fill="none"><polyline points="2,8 6,12 14,4" stroke="#10a37f" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>Summarizing &amp; research</li>
+      <li class="task-item" data-cat="creative"><svg class="icon" viewBox="0 0 16 16" fill="none"><polyline points="2,8 6,12 14,4" stroke="#10a37f" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>Brainstorming &amp; ideation</li>
+      <li class="task-item" data-cat="multimodal"><svg class="icon" viewBox="0 0 16 16" fill="none"><polyline points="2,8 6,12 14,4" stroke="#10a37f" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>Image input &amp; analysis</li>
+      <li class="task-item" data-cat="multimodal"><svg class="icon" viewBox="0 0 16 16" fill="none"><polyline points="2,8 6,12 14,4" stroke="#10a37f" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>Voice conversations</li>
+      <li class="task-item" data-cat="productivity"><svg class="icon" viewBox="0 0 16 16" fill="none"><polyline points="2,8 6,12 14,4" stroke="#10a37f" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>Plugin &amp; GPT ecosystem</li>
+      <li class="task-item" data-cat="coding"><svg class="icon" viewBox="0 0 16 16" fill="none"><polyline points="2,8 6,12 14,4" stroke="#10a37f" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>Data analysis (Code Interpreter)</li>
+    </ul>
+  </div>
+
+  <!-- Claude -->
+  <div class="llm-card">
+    <div class="llm-header">
+      <div class="llm-dot" style="background:var(--claude);"></div>
+      <span class="llm-name">Claude</span>
+    </div>
+    <span class="badge" style="background:#fde8d8;color:#7c2d12;">Best for nuance</span>
+    <div class="llm-sub">Anthropic — Sonnet / Opus</div>
+    <ul class="task-list">
+      <li class="task-item" data-cat="writing"><svg class="icon" viewBox="0 0 16 16" fill="none"><polyline points="2,8 6,12 14,4" stroke="#c96442" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>Nuanced, natural writing</li>
+      <li class="task-item" data-cat="writing"><svg class="icon" viewBox="0 0 16 16" fill="none"><polyline points="2,8 6,12 14,4" stroke="#c96442" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>Long document analysis</li>
+      <li class="task-item" data-cat="coding"><svg class="icon" viewBox="0 0 16 16" fill="none"><polyline points="2,8 6,12 14,4" stroke="#c96442" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>Code review &amp; explanation</li>
+      <li class="task-item" data-cat="research"><svg class="icon" viewBox="0 0 16 16" fill="none"><polyline points="2,8 6,12 14,4" stroke="#c96442" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>Careful reasoning &amp; logic</li>
+      <li class="task-item" data-cat="creative"><svg class="icon" viewBox="0 0 16 16" fill="none"><polyline points="2,8 6,12 14,4" stroke="#c96442" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>Thoughtful creative writing</li>
+      <li class="task-item" data-cat="productivity"><svg class="icon" viewBox="0 0 16 16" fill="none"><polyline points="2,8 6,12 14,4" stroke="#c96442" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>Sensitive / ethical topics</li>
+      <li class="task-item" data-cat="research"><svg class="icon" viewBox="0 0 16 16" fill="none"><polyline points="2,8 6,12 14,4" stroke="#c96442" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>Structured multi-step tasks</li>
+      <li class="task-item" data-cat="coding"><svg class="icon" viewBox="0 0 16 16" fill="none"><polyline points="2,8 6,12 14,4" stroke="#c96442" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>Agentic &amp; tool-use tasks</li>
+    </ul>
+  </div>
+
+  <!-- Gemini -->
+  <div class="llm-card">
+    <div class="llm-header">
+      <div class="llm-dot" style="background:var(--gemini);"></div>
+      <span class="llm-name">Gemini</span>
+    </div>
+    <span class="badge" style="background:#dbeafe;color:#1e40af;">Best Google integration</span>
+    <div class="llm-sub">Google — Gemini 1.5 / 2.0</div>
+    <ul class="task-list">
+      <li class="task-item" data-cat="research"><svg class="icon" viewBox="0 0 16 16" fill="none"><polyline points="2,8 6,12 14,4" stroke="#4285f4" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>Real-time web search</li>
+      <li class="task-item" data-cat="productivity"><svg class="icon" viewBox="0 0 16 16" fill="none"><polyline points="2,8 6,12 14,4" stroke="#4285f4" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>Gmail, Docs, Drive integration</li>
+      <li class="task-item" data-cat="multimodal"><svg class="icon" viewBox="0 0 16 16" fill="none"><polyline points="2,8 6,12 14,4" stroke="#4285f4" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>Video, audio &amp; image input</li>
+      <li class="task-item" data-cat="research"><svg class="icon" viewBox="0 0 16 16" fill="none"><polyline points="2,8 6,12 14,4" stroke="#4285f4" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>Extremely long context window</li>
+      <li class="task-item" data-cat="coding"><svg class="icon" viewBox="0 0 16 16" fill="none"><polyline points="2,8 6,12 14,4" stroke="#4285f4" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>Coding in Google Colab</li>
+      <li class="task-item" data-cat="productivity"><svg class="icon" viewBox="0 0 16 16" fill="none"><polyline points="2,8 6,12 14,4" stroke="#4285f4" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>Google Workspace tasks</li>
+      <li class="task-item" data-cat="multimodal"><svg class="icon" viewBox="0 0 16 16" fill="none"><polyline points="2,8 6,12 14,4" stroke="#4285f4" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>Image generation (Imagen)</li>
+      <li class="task-item" data-cat="research"><svg class="icon" viewBox="0 0 16 16" fill="none"><polyline points="2,8 6,12 14,4" stroke="#4285f4" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>Fact-checking with sources</li>
+    </ul>
+  </div>
+
+  <!-- Copilot -->
+  <div class="llm-card">
+    <div class="llm-header">
+      <div class="llm-dot" style="background:var(--copilot);"></div>
+      <span class="llm-name">Copilot</span>
+    </div>
+    <span class="badge" style="background:#dbeafe;color:#1e3a8a;">Best Microsoft integration</span>
+    <div class="llm-sub">Microsoft — GPT-4o powered</div>
+    <ul class="task-list">
+      <li class="task-item" data-cat="productivity"><svg class="icon" viewBox="0 0 16 16" fill="none"><polyline points="2,8 6,12 14,4" stroke="#0078d4" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>Word, Excel, PowerPoint tasks</li>
+      <li class="task-item" data-cat="coding"><svg class="icon" viewBox="0 0 16 16" fill="none"><polyline points="2,8 6,12 14,4" stroke="#0078d4" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>VS Code code completion</li>
+      <li class="task-item" data-cat="productivity"><svg class="icon" viewBox="0 0 16 16" fill="none"><polyline points="2,8 6,12 14,4" stroke="#0078d4" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>Outlook email drafting</li>
+      <li class="task-item" data-cat="productivity"><svg class="icon" viewBox="0 0 16 16" fill="none"><polyline points="2,8 6,12 14,4" stroke="#0078d4" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>Teams meeting summaries</li>
+      <li class="task-item" data-cat="research"><svg class="icon" viewBox="0 0 16 16" fill="none"><polyline points="2,8 6,12 14,4" stroke="#0078d4" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>Bing search integration</li>
+      <li class="task-item" data-cat="coding"><svg class="icon" viewBox="0 0 16 16" fill="none"><polyline points="2,8 6,12 14,4" stroke="#0078d4" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>GitHub code assistance</li>
+      <li class="task-item" data-cat="writing"><svg class="icon" viewBox="0 0 16 16" fill="none"><polyline points="2,8 6,12 14,4" stroke="#0078d4" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>Business document creation</li>
+      <li class="task-item" data-cat="productivity"><svg class="icon" viewBox="0 0 16 16" fill="none"><polyline points="2,8 6,12 14,4" stroke="#0078d4" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>Enterprise M365 workflows</li>
+    </ul>
+  </div>
+
+</div>
+
+<!-- Detailed table -->
+<div class="section-label">Detailed ratings by category</div>
+<div class="table-wrap">
+  <table>
+    <colgroup>
+      <col class="task-col">
+      <col class="llm-col">
+      <col class="llm-col">
+      <col class="llm-col">
+      <col class="llm-col">
+    </colgroup>
+    <thead>
+      <tr>
+        <th>Task</th>
+        <th><span class="dot-sm" style="background:var(--chatgpt);"></span>ChatGPT</th>
+        <th><span class="dot-sm" style="background:var(--claude);"></span>Claude</th>
+        <th><span class="dot-sm" style="background:var(--gemini);"></span>Gemini</th>
+        <th><span class="dot-sm" style="background:var(--copilot);"></span>Copilot</th>
+      </tr>
+    </thead>
+    <tbody id="table-body"></tbody>
+  </table>
+</div>
+
+<p class="footnote">Ratings reflect general capabilities as of mid-2025. All four offer free tiers. Individual results may vary by use case.</p>
+
+<script>
+const ROWS = [
+  { cat: 'Writing', task: 'General writing',       scores: [5,5,4,3] },
+  { cat: 'Writing', task: 'Tone &amp; nuance',     scores: [4,5,3,3] },
+  { cat: 'Writing', task: 'Business documents',    scores: [4,4,3,5] },
+  { cat: 'Coding',  task: 'Code generation',       scores: [5,5,4,5] },
+  { cat: 'Coding',  task: 'IDE integration',       scores: [3,4,3,5] },
+  { cat: 'Coding',  task: 'Code explanation',      scores: [4,5,4,4] },
+  { cat: 'Research',task: 'Web search',            scores: [4,4,5,4] },
+  { cat: 'Research',task: 'Long docs / PDFs',      scores: [4,5,5,3] },
+  { cat: 'Research',task: 'Fact-checking',         scores: [3,3,5,4] },
+  { cat: 'Creative',task: 'Creative writing',      scores: [5,5,4,3] },
+  { cat: 'Creative',task: 'Image generation',      scores: [5,1,4,4] },
+  { cat: 'Productivity', task: 'Microsoft 365',    scores: [2,2,2,5] },
+  { cat: 'Productivity', task: 'Google Workspace', scores: [2,2,5,2] },
+  { cat: 'Productivity', task: 'Multimodal (video/audio)', scores: [4,3,5,3] },
+];
+
+const COLORS = ['var(--chatgpt)','var(--claude)','var(--gemini)','var(--copilot)'];
+
+function pips(score, color) {
+  let h = '<div class="rating">';
+  for (let i = 1; i <= 5; i++) {
+    h += `<div class="pip ${i <= score ? 'on' : 'off'}" style="background:${color};"></div>`;
+  }
+  return h + '</div>';
+}
+
+function buildTable() {
+  const tbody = document.getElementById('table-body');
+  let lastCat = '';
+  let html = '';
+  ROWS.forEach(r => {
+    if (r.cat !== lastCat) {
+      html += `<tr class="cat-row"><td colspan="5">${r.cat}</td></tr>`;
+      lastCat = r.cat;
+    }
+    html += `<tr>
+      <td>${r.task}</td>
+      ${r.scores.map((s,i) => `<td>${pips(s, COLORS[i])}</td>`).join('')}
+    </tr>`;
+  });
+  tbody.innerHTML = html;
+}
+
+buildTable();
+
+document.querySelectorAll('.filter-btn').forEach(btn => {
+  btn.addEventListener('click', () => {
+    document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+    const cat = btn.dataset.cat;
+    document.querySelectorAll('.task-item').forEach(item => {
+      item.classList.toggle('hidden', cat !== 'all' && item.dataset.cat !== cat);
+    });
+  });
+});
+</script>
+</body>
+</html>
